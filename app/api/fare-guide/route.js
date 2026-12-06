@@ -22,7 +22,7 @@ export async function GET(request){
    mode,passenger,distanceKm,...computation,
    status:s.verification_status,
    schedule:{label:s.label,code:s.schedule_code,effectiveFrom:s.effective_from,source:s.source_name,sourceUrl:s.source_url,note:s.verification_notes,discountNote:s.discount_description},
-   advisory:s.verification_status==="verified"?"Check applicable vehicle fare matrix and special service conditions.":"PROVISIONAL FARE GUIDE — supplied rates are stored and matched against public reports, but full official matrix and rounding/discount discrepancy still need confirmation. Do not treat as legally certified collection amounts.",
+   advisory:s.verification_status==="verified"?"Check applicable vehicle fare matrix and special service conditions.":"PROVISIONAL FARE GUIDE — the traditional-jeepney 20% discount is calculated in integer centavos and the final discounted fare is rounded to the nearest ₱0.25, matching the published matrix presentation. The schedule remains provisional until the archived official matrix and local route applicability are retained and checked. Do not treat this sample estimator as a legal certification or a substitute for the vehicle's posted fare matrix.",
    specialTrip:"No special-trip rate is configured. Do not use this regular fare estimate to price a contracted or special journey."
   };
   if(mode==="tricycle"){

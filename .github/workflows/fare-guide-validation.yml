@@ -1,0 +1,53 @@
+name: DALAN fare guide validation
+
+on:
+  pull_request:
+    paths:
+      - "lib/fare-engine.js"
+      - "tests/fare-engine.test.mjs"
+      - "app/api/fare-guide/**"
+      - "app/api/transport/fare-schedules/**"
+      - "app/components/FareGuide.jsx"
+      - "app/admin/ControlV3.jsx"
+      - "db/migrations/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/fare-guide-validation.yml"
+  push:
+    branches:
+      - "feature/v0-6-fare-guide-2026"
+    paths:
+      - "lib/fare-engine.js"
+      - "tests/fare-engine.test.mjs"
+      - "app/api/fare-guide/**"
+      - "app/api/transport/fare-schedules/**"
+      - "app/components/FareGuide.jsx"
+      - "app/admin/ControlV3.jsx"
+      - "db/migrations/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/fare-guide-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dalan-fare-guide-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: fare-engine-and-app-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install declared dependencies (this repository does not commit a lockfile)
+        run: npm install --no-audit --no-fund
+      - name: Test whole-kilometer fare engine and matrix rounding
+        run: npm run test:fares
+      - name: Build Next.js application
+        run: npx next build

@@ -1,27 +1,38 @@
 # DALAN v0.6.1 — Provided tricycle and jeepney fare matrices
 
 ## Reference data
-- Roxas City Ordinance No. 024-2024, effective according to contemporary reporting on 2024-08-27: first 2 km ₱15 regular, ₱10 student/PWD/senior, succeeding whole kilometers ₱5 for either class.
-- Traditional jeepney rate from 2026-09-28: ₱14 for first 4 km, ₱2 per additional whole km regular; user-provided student/PWD/senior ₱11.20 for first 4 km, ₱1.60 per extra whole km.
-- **Discrepancy:** Government television PTV reports a **₱11.25** initial discounted fare for traditional jeepneys, while 20% arithmetic gives ₱11.20. DALAN retains the exact user-supplied figure provisionally and prominently shows the discrepancy. Confirm the current official printed fare matrix before approving fare verification.
-- Student discount applies on weekends/holidays while enrolled per Republic Act No. 11314.
-- Ordinance overcharging penalty tiers: ₱1,500 (first), ₱3,000 (second), ₱5,000 (third), three-month franchise suspension for fourth/succeeding as supplied by user. Full signed ordinance text has not been checked, so legal enforcement display is qualified.
+
+- **Roxas City tricycle:** The pilot retains the user-supplied 2024 schedule as provisional: first 2 km ₱15 regular and ₱10 for eligible student/PWD/senior passengers, plus ₱5 per succeeding whole kilometer. The signed ordinance and any amendments have not yet been independently reviewed, so DALAN does not label this schedule legally verified.
+- **Traditional jeepney, effective 2026-09-28:** The announced national rate is ₱14 for the first 4 km and ₱2 per succeeding kilometer. Students, senior citizens and PWD passengers receive the statutory 20% discount. The exact 20% calculation for the first band is ₱11.20 (80% of ₱14); the exact additional-kilometer calculation is ₱1.60 (80% of ₱2).
+- **Why the published discounted minimum is ₱11.25:** LTFRB's fare matrices round the calculated amount to the nearest ₱0.25. Thus ₱11.20 is the unrounded arithmetic and ₱11.25 is the displayed/collected matrix amount for the first band. It is not a competing fare rate. The final trip total is rounded once to the nearest quarter-peso after adding the unrounded discounted base and discounted additional-kilometer amounts.
+- The government confirmed that the revised fare matrix was to be displayed inside PUVs and made available through the LTFRB website. PIA reported the LTFRB advisory on 2026-09-28. Daily Tribune reported the LTFRB chair's explanation that the full 20% discount is retained and that ₱11.25 is the discounted minimum for the first four kilometers.
+- **Legal/source state:** the rates are retained as provisional until an archived copy of the actual signed/current LTFRB traditional-PUJ matrix is added to DALAN's source record and checked against the route's applicable board. Do not claim DALAN itself is the legal source of fare collection.
+- Student discount applies on weekends and holidays while enrolled, subject to Republic Act No. 11314 and proof-of-eligibility requirements.
+- Ordinance overcharging penalty tiers remain user-supplied. The full signed ordinance and applicability have not been checked; legal-enforcement display remains qualified.
 
 ## Why whole-kilometer only?
-Neither data source in hand defines precise fraction-of-a-kilometer charging and final coin rounding unambiguously. Pilot API refuses 2.3km instead of silently rounding upward (which could overstate a fare). This is **not a real journey fare quote** from GPS; the traveler enters a hypothetical whole-kilometer distance.
+
+The pilot does not infer fareable fractions of a kilometer. It refuses a 2.3 km input instead of rounding the distance upward and potentially overstating a fare. This is a hypothetical whole-kilometer sample, not a GPS-derived journey quotation. Passengers should check the fare matrix displayed in the vehicle.
 
 ## Calculations
-- Tricycle regular: ₱15 + max(0, km - 2) × ₱5
-- Tricycle discounted: ₱10 + max(0, km - 2) × ₱5
-- Traditional PUJ regular: ₱14 + max(0, km - 4) × ₱2
-- Traditional PUJ discounted (provisional provided base): ₱11.20 + max(0, km - 4) × ₱1.60
-- Alternative PUJ discounted government-reported base: ₱11.25 (provisional until actual posted matrix reviewed).
-- Special/contracted trips: **no supplied rates**, therefore no computational value is returned.
+
+- Tricycle regular: ₱15 + max(0, km - 2) × ₱5.
+- Tricycle eligible discounted: ₱10 + max(0, km - 2) × ₱5 (distinct city-supplied amount; not an extra automatic 20% discount).
+- Traditional PUJ regular: ₱14 + max(0, km - 4) × ₱2.
+- Traditional PUJ discounted: [₱11.20 + max(0, km - 4) × ₱1.60], then round the calculated fare to the nearest ₱0.25.
+- Special/contracted trips: no supplied rates; no computational value is returned.
 - No other fares or modern jeepney fares are automatically assumed.
 
+## Source references
+
+- Philippine Information Agency, **LTFRB reminds PUV operators, drivers to display updated fare matrix**, 2026-09-28: https://pia.gov.ph/news/ltfrb-reminds-puv-operators-drivers-to-display-updated-fare-matrix/
+- Daily Tribune, **LTFRB: Drivers may collect fare hike without physical matrix**, 2026-09-27: https://tribune.net.ph/2026/09/27/ltfrb-drivers-may-collect-fare-hike-without-physical-matrix
+- Republic Act No. 11314 (Student Fare Discount Act): https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/88836
+
 ## Security and operations
-- Rates live in independent DALAN Neon DB table `dalan_fare_schedules`; status is provisional.
+
+- Rates live in independent DALAN Neon DB table `dalan_fare_schedules`; status remains provisional.
 - API `/api/fare-guide?mode=tricycle&distanceKm=3&passenger=student`; only validated enumerated inputs and whole-km bounds.
 - No GPS or other commuter PII is sent to estimate a fare.
 - System tests: `npm run test:fares`.
-- Signed ordinance copy, LTFRB posted fare chart, official fractional-km rule, current effective dates and discounts must be verified before public launch.
+- A signed ordinance copy, archived LTFRB matrix, official fractional-kilometer rule and route-specific applicability must be verified before upgrading the schedules from provisional to verified.

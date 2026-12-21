@@ -82,3 +82,25 @@ test("rate-limit identities are isolated by bucket", async () => {
 
   assert.notEqual(hashes[0], hashes[1]);
 });
+
+
+test("production refuses spoofable forwarded IP when trusted x-real-ip is missing", async () => {
+  const limiter = createRateLimiter({
+    secret,
+    query: async () => ({rows: [{request_count: 1, window_start: new Date()}]})
+  });
+  const request = new Request("https://roxasgo.example/api/reports", {
+    headers: {"x-forwarded-for": "198.51.100.8"}
+  });
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  try {
+    await assert.rejects(
+      limiter(request, {bucket: "reports-create", maxRequests: 5, windowSeconds: 600}),
+      /Trusted client IP is unavailable/
+    );
+  } finally {
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  }
+});

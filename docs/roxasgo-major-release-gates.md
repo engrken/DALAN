@@ -17,6 +17,20 @@ Ship related work as one consolidated production release from `main`. Do not dep
 
 A read-only review of the current Vercel environment-variable names showed that `DATABASE_POSTGRES_URL`, the Neon password variables, and `DALAN_STAFF_BOOTSTRAP_HASH` are currently assigned to Preview rather than Production. Production has some Neon host/database/user metadata, but that is not a complete usable connection string. Do not copy a preview database URL or password into Production or assume that it points to the intended Neon branch. Before any production deployment that enables database-backed features, provision and verify a dedicated Production pooled connection to the RoxasGo Neon main branch and set the one-time staff bootstrap hash in the Production environment. Do not reveal the values during verification.
 
+## Vercel Hobby resource envelope (checked 2026-12-21)
+
+The Hobby plan is a constrained free tier, not an unlimited production compute service. Current Vercel documentation lists these limits relevant to RoxasGo:
+
+- **Builds and deployments:** 100 builds per hour, 100 deployments per day, and a 45-minute maximum build time per deployment.
+- **Build machine:** fixed Basic machine with 2 vCPUs, 8 GB RAM and 64 GB disk.
+- **Serverless Functions:** 300-second maximum duration, 2 GB memory and 1 vCPU maximum on Hobby.
+- **Monthly included usage:** 1 million function invocations, 4 active CPU-hours, 360 GB-hours of provisioned memory, 100 GB fast data transfer and 10 GB fast origin transfer.
+- **Other relevant allowances:** 5,000 image transformations per month, 300,000 image-cache reads and 100,000 image-cache writes.
+
+Usage limits can pause affected features or the project; Hobby overages are not a routine pay-as-you-go buffer. Some exceeded allowances require waiting for the quota window to reset. Treat these as published limits at the date above and re-check Vercel's current plan documentation before a release.
+
+**RoxasGo operating rule:** do not spend Vercel builds on per-commit previews or incremental feature releases. Use GitHub Actions for tests, dependency audit, secret scanning and build validation. Deploy one consolidated release from main after acceptance; monitor function invocations, active CPU, provisioned memory, data transfer and image optimization. Do not upgrade the plan, enable paid add-ons, or create billing commitments without explicit approval.
+
 ## Backend and migration gates
 
 - Restore and verify the archived production Neon `main` branch before enabling database-backed features.

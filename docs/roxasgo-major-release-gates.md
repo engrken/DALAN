@@ -6,7 +6,9 @@ Ship related work as one consolidated production release from `main`. Do not dep
 
 ## Vercel Hobby safeguards
 
-- Keep the existing `roxasgo` Vercel project and Hobby plan; do not create a replacement project or upgrade the plan.
+**Plan eligibility is a release gate:** Vercel's Terms of Service restrict Hobby to personal or non-commercial use. Resource headroom does not grant permission for commercial use. Before a public operational launch, confirm that RoxasGo remains personal/non-commercial under Vercel's terms. If RoxasGo will be operated commercially, for a business, or with revenue/paid users, do not use Hobby for that operation; obtain approval before moving to an eligible paid plan. No plan change or paid usage is authorized by this development work.
+
+- Keep the existing `roxasgo` Vercel project and Hobby plan for personal/non-commercial development only; do not create a replacement project or upgrade the plan without explicit approval.
 - Production deployments come from `main` only. Preview deployments remain disabled to conserve deployment/build capacity.
 - Use GitHub checks for source validation where possible. Do not trigger repeated Vercel builds just to test individual commits.
 - Do not add paid Vercel features, extra sandboxes, storage products, external services or billing commitments without explicit approval.
@@ -27,7 +29,7 @@ The Hobby plan is a constrained free tier, not an unlimited production compute s
 - **Monthly included usage:** 1 million function invocations, 4 active CPU-hours, 360 GB-hours of provisioned memory, 100 GB fast data transfer and 10 GB fast origin transfer.
 - **Other relevant allowances:** 5,000 image transformations per month, 300,000 image-cache reads and 100,000 image-cache writes.
 
-Usage limits can pause affected features or the project; Hobby overages are not a routine pay-as-you-go buffer. Some exceeded allowances require waiting for the quota window to reset. Treat these as published limits at the date above and re-check Vercel's current plan documentation before a release.
+Usage limits can pause affected features or the project; Hobby overages are not a routine pay-as-you-go buffer. Separately, Vercel reserves the right to disable or remove Hobby projects under its Terms, and the personal/non-commercial restriction applies even when usage remains below every technical quota. Some exceeded allowances require waiting for the quota window to reset. Treat these as published limits at the date above and re-check Vercel's current plan documentation before a release.
 
 **RoxasGo operating rule:** do not spend Vercel builds on per-commit previews or incremental feature releases. Use GitHub Actions for tests, dependency audit, secret scanning and build validation. Deploy one consolidated release from main after acceptance; monitor function invocations, active CPU, provisioned memory, data transfer and image optimization. Do not upgrade the plan, enable paid add-ons, or create billing commitments without explicit approval.
 
@@ -62,6 +64,7 @@ The feature validation workflow generates a Node 24 `package-lock.json`, commits
 - [ ] Dependencies use current stable, security-patched versions and a committed, reproducible lockfile.
 - [ ] GitHub CI passes install, fare/GPS/rate-limit tests, dependency audit, Gitleaks and a production build using Node 24.
 - [ ] The daily cleanup schedule is present on the Production deployment and its authenticated execution is verified after release.
+- [ ] Hobby plan eligibility is confirmed for the intended RoxasGo use; otherwise stop and obtain explicit approval for a suitable paid plan before commercial/public operations.
 - [ ] Database branch, environment variables and ordered migrations are verified.
 - [ ] No secrets or private data are present in the repository, client bundle, responses or logs.
 - [ ] All commuter, staff, partner, privacy and device flows pass acceptance tests.

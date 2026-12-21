@@ -39,6 +39,7 @@ Usage limits can pause affected features or the project; Hobby overages are not 
 - Keep database connection pooling low and use the Neon pooled URL. Do not create preview Neon branches or seed production data for tests.
 - Apply `006_api_rate_limits.sql` after `005_puj_discount_rounding.sql` only after the existing production main branch is restored and inspected. Never run this migration against an archived or preview branch.
 - API abuse limits use the hosting platform's trusted client-IP header and persist only keyed HMAC hashes in expiring counters; raw client IPs are not stored in the rate-limit table. The signing secret is DALAN_ADMIN_SESSION_SECRET.
+- The private cleanup function lives at `api/daily-prune.js` and is declared with Vercel Schedules `schedule/v1beta`. Keep this target private; do not add a public unauthenticated cleanup URL or a long-lived deployment-protection bypass secret.
 - Ensure the staff bootstrap hash is present in the correct protected production environment before initial staff enrollment. Never move or reveal a plaintext bootstrap token in source code.
 
 ## Functional and privacy acceptance
@@ -49,7 +50,7 @@ Usage limits can pause affected features or the project; Hobby overages are not 
 - Test GPS fare filtering on real Android and iOS devices, including permission refusal/revocation, stationary jitter, poor accuracy, hidden-app pause and known-distance comparison.
 - Keep all routes and fares unverified until official source records and field checks are complete. Keep fractional-kilometer calculations disabled unless the actual applicable fare matrix supports a documented rule.
 - Shared API throttling is implemented for bootstrap, staff sign-in, commuter reports, trip creation and partner applications. Validate thresholds and multi-instance behavior in CI before release.
-- Expired trip records, staff sessions, rate-limit counters and stale login-attempt records are cleaned by one daily Vercel production schedule at 03:00 UTC (11:00–11:59 a.m. Philippine time under Hobby scheduling precision). Scheduled execution is best-effort and can be delayed or missed; the route is idempotent and the next run reconciles expired rows.
+- Expired trip records, staff sessions, rate-limit counters and stale login-attempt records are cleaned by one **private Vercel Schedule** at 03:00 Asia/Manila daily. It targets a private function (no public URL) and uses the Schedules SDK to reject non-schedule invocations. Hobby scheduling has a 15-minute jitter window; execution is best-effort and can be delayed or missed. The cleanup is idempotent, so the next successful run reconciles expired rows.
 - Complete privacy/retention review, real device acceptance, accessibility review and production smoke tests.
 
 ## CI lockfile handling

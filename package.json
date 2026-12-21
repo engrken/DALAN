@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "npm run test:fares && next build",
     "start": "next start",
-    "test:fares": "node --test tests/fare-engine.test.mjs tests/gps-distance.test.mjs"
+    "test:fares": "node --test tests/fare-engine.test.mjs tests/gps-distance.test.mjs",
+    "test": "npm run test:fares"
   },
   "dependencies": {
     "next": "16.5.3",

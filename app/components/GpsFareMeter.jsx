@@ -10,7 +10,7 @@ export default function GpsFareMeter({mode,passenger,service,onTrackingChange}){
  function pause(note="Paused. Resume manually; missing movement will not be added."){clearWatch();anchor.current=null;setMode("paused");setNotice(note);}
  useEffect(()=>{
   mounted.current=true;
-  const hidden=()=>{if(document.hidden&&phaseRef.current==="recording")pause("The app was hidden, so measurement paused. Reopen DALAN and resume manually.");};
+  const hidden=()=>{if(document.hidden&&phaseRef.current==="recording")pause("The app was hidden, so measurement paused. Reopen RoxasGo and resume manually.");};
   document.addEventListener("visibilitychange",hidden);
   return()=>{mounted.current=false;clearWatch();document.removeEventListener("visibilitychange",hidden);};
  },[]);
@@ -46,12 +46,12 @@ export default function GpsFareMeter({mode,passenger,service,onTrackingChange}){
  return <section className="gpsMeter">
   <div className="gpsMeterTop"><div><span className="eyebrow">OPTIONAL GPS FARE METER</span><h3>Estimate from traveled distance</h3></div><span className="tinyTag">{phase==="recording"?"Active":phase==="paused"?"Paused":phase==="stopped"?"Ended":"Off"}</span></div>
   <p className="helper">Measures accepted GPS movement between successive positions <strong>on your phone</strong>, while this tab is active. Not the straight-line distance between locations. Poor GPS fixes are filtered, but slow movement, detours and signal gaps can make the recorded distance differ from the fare distance.</p>
-  <label className="checkRow"><input type="checkbox" checked={consent} disabled={phase==="recording"} onChange={e=>setConsent(e.target.checked)}/><span>I voluntarily allow DALAN to use my GPS to measure this trip on my device. I can stop at any time. This meter does not share my coordinates with the administrator or my contacts.</span></label>
+  <label className="checkRow"><input type="checkbox" checked={consent} disabled={phase==="recording"} onChange={e=>setConsent(e.target.checked)}/><span>I voluntarily allow RoxasGo to use my GPS to measure this trip on my device. I can stop at any time. This meter does not share my coordinates with the administrator or my contacts.</span></label>
   <div className="gpsReading"><small>Observed distance</small><strong>{(meters/1000).toFixed(2)} <span>km</span></strong><small>{samples} accepted GPS fixes · {rejected} rejected{accuracy==null?"":" · ±"+accuracy+"m current reported accuracy"}</small></div>
   <div className="gpsButtons">{phase==="off"||phase==="stopped"?<button type="button" className="mainButton" disabled={!consent||service!=="ordinary"} onClick={()=>start(false)}>Start GPS meter</button>:phase==="recording"?<button type="button" className="outlineButton" onClick={()=>pause()}>Pause</button>:<button type="button" className="mainButton" disabled={!consent} onClick={()=>start(true)}>Resume GPS meter</button>}{["recording","paused"].includes(phase)&&<button type="button" className="outlineButton" onClick={stop}>End trip</button>}<button type="button" className="outlineButton" disabled={phase==="off"&&meters===0} onClick={reset}>Reset</button></div>
   <p className="gpsStatus" role="status">{notice}</p>
   {estimate&&<div className="gpsFareResult"><span className="eyebrow">HYPOTHETICAL WHOLE-KILOMETER SCENARIOS · NOT A CHARGE</span><div className="gpsFareOptions">{estimate.scenarios.map((x,i)=><div key={i}><small>{x.kilometers} km example</small><strong>{php(x.amountPhp)}</strong></div>)}</div>{estimate.sameFare&&<p className="helper">Both scenarios produce the same fare at the current distance.</p>}<p className="fareWarning">{estimate.warning}</p><p className="helper">{estimate.privacy}</p></div>}
   {apiError&&<p className="result error" role="alert">{apiError}</p>}
-  <p className="helper">For a special trip, DALAN does not produce a GPS fare quotation. The actual payable fare must follow the applicable official route/transport fare matrix. When you lock the phone or switch apps, this browser meter pauses.</p>
+  <p className="helper">For a special trip, RoxasGo does not produce a GPS fare quotation. The actual payable fare must follow the applicable official route/transport fare matrix. When you lock the phone or switch apps, this browser meter pauses.</p>
  </section>;
 }

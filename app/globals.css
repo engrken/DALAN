@@ -10,3 +10,7 @@
 
 /* DALAN opt-in GPS fare odometer */
 .gpsMeter{background:#f5fbfd;border:1px solid #c6e3ea;border-radius:17px;padding:21px;margin-top:25px}.gpsMeterTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.gpsMeterTop h3{font-size:20px;margin:7px 0 13px}.gpsReading{background:white;border:1px solid #dae9ed;border-radius:13px;padding:18px;display:flex;flex-direction:column;gap:8px;margin:15px 0}.gpsReading strong{font-size:43px;color:#086d88;letter-spacing:-1px}.gpsReading strong span{font-size:19px;color:#698492}.gpsReading small{color:#647c8b;font-size:12px}.gpsButtons{display:flex;gap:10px;flex-wrap:wrap}.gpsButtons button{flex:1;min-width:110px}.gpsStatus{color:#446d7b;font-size:12px;line-height:1.6;margin:14px 0}.gpsFareResult{margin:20px 0 10px;background:white;border-radius:13px;border:1px solid #c6e4ea;padding:16px}.gpsFareOptions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.gpsFareOptions>div{background:#eff8fa;border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:7px}.gpsFareOptions strong{color:#067d91;font-size:24px}.gpsFareOptions small{font-size:11px;color:#587888}.fareForm select:disabled{opacity:.7;background:#eff3f5}@media(max-width:580px){.gpsMeter{padding:14px}.gpsReading strong{font-size:35px}.gpsFareOptions strong{font-size:20px}.gpsButtons button{flex:1 1 100%}}
+
+/* Approved RoxasGo wordmark used by the commuter header. */
+.brand-logo{display:block;width:250px;max-width:52vw;height:auto}
+@media(max-width:570px){.brand-logo{width:190px;max-width:50vw}}

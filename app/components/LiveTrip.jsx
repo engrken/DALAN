@@ -32,7 +32,7 @@ export default function LiveTrip({destination}){
   }catch{sessionStorage.removeItem("dalan_active_trip_owner");}
  },[]);
  useEffect(()=>{
-  function hide(){if(document.hidden&&watchRef.current!==null){navigator.geolocation.clearWatch(watchRef.current);watchRef.current=null;if(sessionRef.current){setPaused(true);setStatus("Location updates paused while DALAN is in the background. Open DALAN and tap Resume to continue.");}}}
+  function hide(){if(document.hidden&&watchRef.current!==null){navigator.geolocation.clearWatch(watchRef.current);watchRef.current=null;if(sessionRef.current){setPaused(true);setStatus("Location updates paused while RoxasGo is in the background. Open RoxasGo and tap Resume to continue.");}}}
   document.addEventListener("visibilitychange",hide);
   return()=>{document.removeEventListener("visibilitychange",hide);if(watchRef.current!==null)navigator.geolocation.clearWatch(watchRef.current);};
  },[]);
@@ -85,7 +85,7 @@ export default function LiveTrip({destination}){
    const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not start sharing");
    const active={viewerToken:data.viewerToken,ownerToken:data.ownerToken,expiresAt:data.expiresAt};
    sessionRef.current=active;setSession(active);sessionStorage.setItem("dalan_active_trip_owner",JSON.stringify(active));
-   setStatus("Live sharing is enabled for 60 minutes at most. Keep DALAN open for updates.");setNextCheckin(Date.now()+15*60*1000);
+   setStatus("Live sharing is enabled for 60 minutes at most. Keep RoxasGo open for updates.");setNextCheckin(Date.now()+15*60*1000);
    beginWatch();
   }catch(e){setStatus(e.message||"Cannot start trip");}finally{setBusy(false);}
  }
@@ -121,7 +121,7 @@ export default function LiveTrip({destination}){
   if(!session)return;
   const url=window.location.origin+"/share/"+session.viewerToken;
   try{
-   if(navigator.share)await navigator.share({title:"DALAN live trip location",text:"I chose to share my current DALAN trip. The link expires within one hour. Please don't forward it.",url});
+   if(navigator.share)await navigator.share({title:"RoxasGo live trip location",text:"I chose to share my current RoxasGo trip. The link expires within one hour. Please don't forward it.",url});
    else if(navigator.clipboard){await navigator.clipboard.writeText(url);setShareNote("Link copied. Send only to trusted friends or family.");}
    else setShareNote("Link: "+url);
   }catch{}
@@ -142,7 +142,7 @@ export default function LiveTrip({destination}){
    <p className="helper">Entered vehicle details are not verified against official registration data. Do not use this to identify or accuse a driver. Only provide information you have a legitimate reason to share.</p>
    {!session&&<div className="shareConsent">
     <label className="checkRow"><input type="checkbox" checked={shareVehicle} onChange={e=>setShareVehicle(e.target.checked)}/><span>Include the above vehicle information in the recipient's trip-view page (otherwise hidden).</span></label>
-    <label className="checkRow"><input type="checkbox" checked={adminMonitoring} onChange={e=>setAdminMonitoring(e.target.checked)}/><span><b>Separately authorize DALAN safety officers to view my GPS during this trip.</b> Only named staff with the safety role should have access, and every precise-location lookup is logged. This is optional and can be revoked; an active assistance request must first be cancelled.</span></label>
+    <label className="checkRow"><input type="checkbox" checked={adminMonitoring} onChange={e=>setAdminMonitoring(e.target.checked)}/><span><b>Separately authorize RoxasGo safety officers to view my GPS during this trip.</b> Only named staff with the safety role should have access, and every precise-location lookup is logged. This is optional and can be revoked; an active assistance request must first be cancelled.</span></label>
     <label className="checkRow"><input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)}/><span><b>I explicitly choose to share my live GPS location.</b> Anyone who receives my link may see my current coordinates and timestamp for up to 60 minutes. Updates only work while this screen is open, unpaused and the internet is available. If you navigate away, return to this screen to resume or revoke; after the browser tab closes, automatic revocation is not guaranteed. The link is revocable. Sharing does not alert emergency services.</span></label>
     <button className="mainButton" onClick={start} disabled={!agreed||busy||!location}>Start private trip share</button>
    </div>}
@@ -151,13 +151,13 @@ export default function LiveTrip({destination}){
     <p>Expires: {new Date(session.expiresAt).toLocaleString("en-PH",{timeZone:"Asia/Manila"})} (Philippine time)</p>
     <div className="liveControls"><button className="mainButton" onClick={shareLink}>Share link with family / friend</button><button className="outlineButton" onClick={stop} disabled={busy}>Stop & revoke link</button>{paused&&<button className="outlineButton" onClick={beginWatch}>Resume GPS updates</button>}</div>
     <section className="safetyActions"><h3>Trip safety check-ins</h3><p>Check in about every 15 minutes while the app stays open. A missed check-in is not proof of danger and does not automatically call responders.</p><p className={nextCheckin&&Date.now()>nextCheckin?"checkinOverdue":"checkinDue"}>{nextCheckin?"Next check-in by "+new Date(nextCheckin).toLocaleTimeString("en-PH",{timeZone:"Asia/Manila"}):"Check-in not scheduled"}</p><button className="outlineButton" disabled={busy} onClick={()=>safetyAction("check_in")}>I'm okay — check in</button>
-      <h3>DALAN safety assistance (pilot)</h3><p>Submit an internal assistance request and share your current trip with authorized safety staff. <b>This is not an emergency dispatch service and does not guarantee a response.</b> If you are in immediate danger, contact official emergency services.</p><label className="controlField">Optional assistance note<textarea rows={2} maxLength={300} value={assistanceNote} onChange={e=>setAssistanceNote(e.target.value)} placeholder="General situation without unnecessary personal information"/></label>
-      {assistance==="none"?<button className="mainButton" disabled={busy} onClick={()=>safetyAction("request_assistance")}>Request DALAN assistance</button>:<button className="outlineButton" disabled={busy} onClick={()=>safetyAction("cancel_assistance")}>Cancel assistance & revoke staff access</button>}
+      <h3>RoxasGo safety assistance (pilot)</h3><p>Submit an internal assistance request and share your current trip with authorized safety staff. <b>This is not an emergency dispatch service and does not guarantee a response.</b> If you are in immediate danger, contact official emergency services.</p><label className="controlField">Optional assistance note<textarea rows={2} maxLength={300} value={assistanceNote} onChange={e=>setAssistanceNote(e.target.value)} placeholder="General situation without unnecessary personal information"/></label>
+      {assistance==="none"?<button className="mainButton" disabled={busy} onClick={()=>safetyAction("request_assistance")}>Request RoxasGo assistance</button>:<button className="outlineButton" disabled={busy} onClick={()=>safetyAction("cancel_assistance")}>Cancel assistance & revoke staff access</button>}
       <h3>Administrator visibility</h3><p>{adminMonitoring?"Authorized safety officers may view this trip's latest GPS with access logging.":"Administrators cannot see this trip's precise location."}</p><div className="liveControls">{adminMonitoring&&assistance==="none"?<button className="outlineButton" disabled={busy} onClick={()=>safetyAction("revoke_admin")}>Revoke admin GPS access</button>:!adminMonitoring?<button className="outlineButton" disabled={busy} onClick={()=>safetyAction("grant_admin")}>Allow safety-officer monitoring</button>:null}</div>
       {safetyMessage&&<p className="liveStatus" role="status">{safetyMessage}</p>}
      </section>
      {shareNote&&<p className="helper" role="status">{shareNote}</p>}
-    <p className="helper">The viewer link is a secret. For now, Vercel Authentication also limits access to authorized DALAN testers; public family viewing will be enabled only after privacy and security review.</p>
+    <p className="helper">The viewer link is a secret. For now, Vercel Authentication also limits access to authorized RoxasGo testers; public family viewing will be enabled only after privacy and security review.</p>
    </div>}
   </section>
   <aside className="liveAside"><span className="eyebrow">SAFETY & PRIVACY</span><h2>You control location sharing.</h2>

@@ -38,7 +38,7 @@ These capabilities are not all approved for public use. Verified route coverage,
 
 The database schema still carries the legacy `dalan_*` namespace. It is isolated to the RoxasGo Neon project and must never be applied to CLEAR, SAGA or another application. The production Neon `main` branch must be restored and checked before API-backed features are enabled. Apply migrations in numeric order, review each schema change, and never seed or test against production data.
 
-The current Vercel-Neon integration supplies `DATABASE_POSTGRES_URL`; the server-only database helper accepts that pooled URL as a fallback when `DALAN_DATABASE_URL` is not explicitly set. Never print or expose database credentials.
+The server-only database helper accepts `DALAN_DATABASE_URL` as an explicit override and `DATABASE_POSTGRES_URL` as its pooled Neon fallback. A review of the current Vercel variable targets found the connection URL and password assigned to Preview, not Production. Configure and verify a Production connection to the RoxasGo Neon main branch before enabling production database-backed features. Never reuse a Preview connection URL without confirming its branch, and never print or expose credentials.
 
 ## Development
 

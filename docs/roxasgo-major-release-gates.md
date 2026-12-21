@@ -13,6 +13,10 @@ Ship related work as one consolidated production release from `main`. Do not dep
 - Keep build output, serverless function usage, execution time, requests and logs under review. Do not use Vercel as a substitute for a persistent background worker or guaranteed GPS service.
 - A single release candidate should contain all related UI, API, schema, dependency, documentation and footer/version changes.
 
+## Production Vercel and Neon environment
+
+A read-only review of the current Vercel environment-variable names showed that `DATABASE_POSTGRES_URL`, the Neon password variables, and `DALAN_STAFF_BOOTSTRAP_HASH` are currently assigned to Preview rather than Production. Production has some Neon host/database/user metadata, but that is not a complete usable connection string. Do not copy a preview database URL or password into Production or assume that it points to the intended Neon branch. Before any production deployment that enables database-backed features, provision and verify a dedicated Production pooled connection to the RoxasGo Neon main branch and set the one-time staff bootstrap hash in the Production environment. Do not reveal the values during verification.
+
 ## Backend and migration gates
 
 - Restore and verify the archived production Neon `main` branch before enabling database-backed features.
@@ -32,7 +36,7 @@ Ship related work as one consolidated production release from `main`. Do not dep
 
 ## CI lockfile handling
 
-The feature validation workflow resolves dependencies on Node 24 and stores its generated `package-lock.json` as a one-day GitHub Actions artifact. Review that artifact and commit the lockfile into the consolidated release branch before running the main-branch CI workflow, which uses `npm ci`. A temporary CI lockfile is not a substitute for a committed release lockfile.
+The feature validation workflow generates a Node 24 `package-lock.json`, commits it to the working feature branch when it is missing, and dispatches a fresh validation run against the new branch head. It also stores a one-day artifact as a secondary review copy. The consolidated release branch must contain the committed lockfile and pass `npm ci`.
 
 ## Final production checklist
 

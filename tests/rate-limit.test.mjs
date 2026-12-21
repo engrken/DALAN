@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {createRateLimiter} from "../lib/rate-limit.js";
+import {createRateLimiter} from "../lib/rate-limit-core.mjs";
 
 const secret = "unit-test-secret-material-that-is-long-enough-for-hmac-signing";
 

@@ -22,7 +22,7 @@ export async function GET(request){
    mode,passenger,distanceKm,...computation,
    status:s.verification_status,
    schedule:{label:s.label,code:s.schedule_code,effectiveFrom:s.effective_from,source:s.source_name,sourceUrl:s.source_url,note:s.verification_notes,discountNote:s.discount_description},
-   advisory:s.verification_status==="verified"?"Check applicable vehicle fare matrix and special service conditions.":"PROVISIONAL FARE GUIDE — supplied rates are stored and matched against public reports, but full official matrix and rounding/discount discrepancy still need confirmation. Do not treat as legally certified collection amounts.",
+   advisory:s.verification_status==="verified"?"Check applicable vehicle fare matrix and special service conditions.":"PROVISIONAL FARE GUIDE — these reference rates are not a legal certification of the fare for a particular route or trip. Check the current fare matrix displayed inside the vehicle. Fractional-kilometer billing and local route applicability remain unverified.",
    specialTrip:"No special-trip rate is configured. Do not use this regular fare estimate to price a contracted or special journey."
   };
   if(mode==="tricycle"){

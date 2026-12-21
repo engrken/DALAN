@@ -1,19 +1,24 @@
-# DALAN v0.6.2 · GPS fare measurement and LTFRB minimum correction
+# RoxasGo v0.6.2 — Opt-in GPS distance examples
 
-## Jeepney fare correction
-September 28, 2026 LTFRB-reported traditional jeepney minimum: ₱14 regular / **₱11.25 discounted**, first 4 km. Additional whole-km guide: ₱2 regular / ₱1.60 discounted. Source: https://ptvnews.ph/ltfrb-releases-new-matrices-for-puv-fare-hikes-effective-sept-28/ . This replaces the provisional ₱11.20 figure in the earlier historical migration. The current read-only reference database now stores 1125 centavos. Tricycle matrix remains unchanged.
+## Provisional fare reference
 
-## GPS fare meter (foreground-only PWA)
-- User opts in explicitly to GPS on the **Fare Guide** tab, then presses Start. Stop, Pause, Resume and Reset controls are present.
-- Distance is accumulated from sequential geolocation fixes using Haversine measurements; it is NOT direct start-to-end straight-line distance, but also NOT a verified road-route distance.
-- GPS fixes with excessive accuracy error, unrealistic jump, very small movement, or stale timestamps are rejected. Gaps over 45 seconds are NOT bridged.
-- Recording pauses when the tab is hidden and stops when leaving Fare Guide. Browsers cannot promise tracking with a locked screen, so missing intervals may underestimate the actual journey.
-- Raw GPS positions and route trajectory remain in client component memory only; they are never uploaded, cached as a journey or saved in the database through the GPS fare meter.
-- The API GET /api/gps-fare receives numerical distance in meters, passenger category and selected mode. It returns separate adjacent whole-km **hypothetical examples**, not an official price range. Exact fraction-of-kilometer billing is NOT established from the available sources.
-- This is an advisory estimate, NOT a fare meter used for payment, overcharging enforcement, official tariff disputes or driver dispatch.
-- No special/contracted trip price, modern jeepney fare or unverified route fare is generated.
+For traditional jeepneys, the September 28, 2026 national adjustment is ₱14 for the first 4 km. The Philippine Information Agency reported a discounted first-band minimum of ₱11.25 for students, senior citizens and PWD passengers. The current pilot uses ₱1.60 as a provisional succeeding-kilometer discounted example derived from the 20% statutory discount on ₱2. The actual posted matrix and route applicability must be checked before this is treated as a verified fare schedule.
 
-## Testing and release
-- npm run test:fares executes fare and GPS filter tests before build.
-- Manual smartphone QA required for permission refusal, stationary GPS jitter, real trip with known distance, app hidden and resumed, GPS quality, expired/revoked permission, and comparison with the legally approved fare chart.
-- Do not merge until phone testing and approved partial-kilometer rules have been reviewed.
+The Roxas City tricycle entries remain provisional pending review of the signed local ordinance. Neither schedule is a special-trip or contractual quotation.
+
+## GPS meter limits
+
+- GPS starts only after a clear opt-in checkbox and a Start action.
+- Distance is accumulated from successive accepted foreground location fixes. It is not a road-route distance or a verified franchised route.
+- The current filter rejects stale, inaccurate, out-of-order and implausible fixes, as well as movement below its accuracy threshold. Gaps longer than 45 seconds are not bridged.
+- Measurement pauses when the page is hidden. Browser behavior cannot guarantee continuous tracking when the phone is locked or the user switches apps.
+- Raw coordinates and route history remain in transient browser memory. The fare API receives only measured distance in meters, the selected mode and passenger category.
+- The API returns adjacent whole-kilometer examples, **not a legal fare range, charge, fare meter, or payment requirement**. Fractional-kilometer charging remains unsupported until the applicable official matrix is reviewed.
+- GPS estimates can undercount slow movement, detours or missing signal intervals. Passengers must follow the fare matrix displayed inside the vehicle.
+- The meter does not calculate special/contracted trips, register payments, support fare enforcement, dispatch a driver, or send an emergency alert.
+
+## Verification and release gates
+
+Automated tests cover fare calculations and GPS movement filtering. Before release, manually test on Android and iOS devices: permission denied/granted/revoked, stationary jitter, known-distance movement, poor accuracy, app background/foreground behavior, stop/resume/reset, and data non-disclosure.
+
+Do not merge the GPS fare meter until device tests pass and the official fractional-kilometer rule is confirmed. Keep the displayed outputs explicitly provisional in the meantime.

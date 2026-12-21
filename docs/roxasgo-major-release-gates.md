@@ -30,6 +30,10 @@ Ship related work as one consolidated production release from `main`. Do not dep
 - Keep all routes and fares unverified until official source records and field checks are complete. Keep fractional-kilometer calculations disabled unless the actual applicable fare matrix supports a documented rule.
 - Complete privacy/retention review, rate limiting, accessibility review and production smoke tests.
 
+## CI lockfile handling
+
+The feature validation workflow resolves dependencies on Node 24 and stores its generated `package-lock.json` as a one-day GitHub Actions artifact. Review that artifact and commit the lockfile into the consolidated release branch before running the main-branch CI workflow, which uses `npm ci`. A temporary CI lockfile is not a substitute for a committed release lockfile.
+
 ## Final production checklist
 
 - [ ] Dependencies use current stable, security-patched versions and a committed, reproducible lockfile.

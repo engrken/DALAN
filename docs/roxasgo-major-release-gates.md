@@ -37,6 +37,8 @@ Usage limits can pause affected features or the project; Hobby overages are not 
 - Confirm that Vercel production has the correct Neon integration variables. The application supports `DALAN_DATABASE_URL` as an explicit override and `DATABASE_POSTGRES_URL` as the integration fallback.
 - Apply the DALAN-namespaced migrations to the RoxasGo database only, in numeric order, with schema inspection before and after. Never apply them to SAGA, CLEAR or another product.
 - Keep database connection pooling low and use the Neon pooled URL. Do not create preview Neon branches or seed production data for tests.
+- Apply `006_api_rate_limits.sql` after `005_puj_discount_rounding.sql` only after the existing production main branch is restored and inspected. Never run this migration against an archived or preview branch.
+- API abuse limits use the hosting platform's trusted client-IP header and persist only keyed HMAC hashes in expiring counters; raw client IPs are not stored in the rate-limit table. The signing secret is DALAN_ADMIN_SESSION_SECRET.
 - Ensure the staff bootstrap hash is present in the correct protected production environment before initial staff enrollment. Never move or reveal a plaintext bootstrap token in source code.
 
 ## Functional and privacy acceptance
@@ -46,7 +48,9 @@ Usage limits can pause affected features or the project; Hobby overages are not 
 - Verify trip-sharing consent, viewer/owner privileges, pause/resume, expiry and revocation. Confirm the app makes no claim of guaranteed background location or emergency dispatch.
 - Test GPS fare filtering on real Android and iOS devices, including permission refusal/revocation, stationary jitter, poor accuracy, hidden-app pause and known-distance comparison.
 - Keep all routes and fares unverified until official source records and field checks are complete. Keep fractional-kilometer calculations disabled unless the actual applicable fare matrix supports a documented rule.
-- Complete privacy/retention review, rate limiting, accessibility review and production smoke tests.
+- Shared API throttling is implemented for bootstrap, staff sign-in, commuter reports, trip creation and partner applications. Validate thresholds and multi-instance behavior in CI before release.
+- Expired trip records, staff sessions, rate-limit counters and stale login-attempt records are cleaned by one daily Vercel production schedule at 03:00 UTC (11:00–11:59 a.m. Philippine time under Hobby scheduling precision). Scheduled execution is best-effort and can be delayed or missed; the route is idempotent and the next run reconciles expired rows.
+- Complete privacy/retention review, real device acceptance, accessibility review and production smoke tests.
 
 ## CI lockfile handling
 
@@ -55,7 +59,8 @@ The feature validation workflow generates a Node 24 `package-lock.json`, commits
 ## Final production checklist
 
 - [ ] Dependencies use current stable, security-patched versions and a committed, reproducible lockfile.
-- [ ] GitHub CI passes install, unit tests, security checks and a production build using Node 24.
+- [ ] GitHub CI passes install, fare/GPS/rate-limit tests, dependency audit, Gitleaks and a production build using Node 24.
+- [ ] The daily cleanup schedule is present on the Production deployment and its authenticated execution is verified after release.
 - [ ] Database branch, environment variables and ordered migrations are verified.
 - [ ] No secrets or private data are present in the repository, client bundle, responses or logs.
 - [ ] All commuter, staff, partner, privacy and device flows pass acceptance tests.

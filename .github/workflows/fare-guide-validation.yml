@@ -1,0 +1,60 @@
+name: RoxasGo fare and GPS validation
+
+on:
+  pull_request:
+    paths:
+      - "lib/fare-engine.js"
+      - "lib/gps-distance.js"
+      - "tests/**"
+      - "app/api/fare-guide/**"
+      - "app/api/gps-fare/**"
+      - "app/api/transport/fare-schedules/**"
+      - "app/components/FareGuide.jsx"
+      - "app/components/GpsFareMeter.jsx"
+      - "app/admin/ControlV3.jsx"
+      - "db/migrations/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/fare-guide-validation.yml"
+  push:
+    branches:
+      - "feature/v0-6-2-gps-fare-ltfrb-1125"
+    paths:
+      - "lib/fare-engine.js"
+      - "lib/gps-distance.js"
+      - "tests/**"
+      - "app/api/fare-guide/**"
+      - "app/api/gps-fare/**"
+      - "app/api/transport/fare-schedules/**"
+      - "app/components/FareGuide.jsx"
+      - "app/components/GpsFareMeter.jsx"
+      - "app/admin/ControlV3.jsx"
+      - "db/migrations/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/fare-guide-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roxasgo-fare-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: fare-engine-gps-and-app-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Test fare and GPS estimators
+        run: npm run test:fares
+      - name: Build Next.js application
+        run: npx next build

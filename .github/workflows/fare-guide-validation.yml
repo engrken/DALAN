@@ -51,9 +51,19 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "24"
-      - name: Install dependencies and generate a temporary CI lockfile
-        run: npm install --no-audit --no-fund
+      - name: Generate reproducible lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install from lockfile
+        run: npm ci --no-audit --no-fund
       - name: Test fare and GPS estimators
         run: npm run test:fares
       - name: Build Next.js application
         run: npx next build
+      - name: Preserve generated package lock for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: roxasgo-package-lock-node24
+          path: package-lock.json
+          if-no-files-found: warn
+          retention-days: 1

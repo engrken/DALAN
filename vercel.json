@@ -6,10 +6,20 @@
       "main": true
     }
   },
-  "crons": [
-    {
-      "path": "/api/jobs/prune",
-      "schedule": "0 3 * * *"
+  "functions": {
+    "api/daily-prune.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
-  ]
+  },
+  "schedules": {
+    "daily-prune": {
+      "schedule": "0 3 * * *",
+      "timezone": "Asia/Manila",
+      "function": "api/daily-prune"
+    }
+  }
 }

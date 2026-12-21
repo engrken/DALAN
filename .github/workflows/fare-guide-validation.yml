@@ -8,6 +8,9 @@ on:
       - "lib/gps-distance.js"
       - "lib/rate-limit.js"
       - "lib/rate-limit-core.mjs"
+      - "lib/prune-expired.js"
+      - "lib/prune-expired-core.mjs"
+      - "api/**"
       - "app/api/staff/**"
       - "app/api/reports/**"
       - "app/api/trips/**"
@@ -97,7 +100,9 @@ jobs:
           set -eu
           base="$(git merge-base origin/main HEAD)"
           "$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner --log-opts="$base..HEAD" .
-      - name: Test fare, GPS and API abuse protections
+      - name: Check private schedule function syntax
+        run: node --check api/daily-prune.js
+      - name: Test fare, GPS, API abuse and retention controls
         run: npm test
       - name: Build Next.js application
         run: npx next build

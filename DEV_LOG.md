@@ -44,12 +44,12 @@ Keep this work in the feature-branch integration chain. Do not merge/deploy it i
 - Updated the safety assistance action to reject a second request while one is already pending or acknowledged.
 - Extended the daily cleanup endpoint to remove expired rate-limit buckets and stale login-attempt records as well as expired trip and staff sessions.
 - Added automated unit tests for identifier hashing, limit enforcement, retry timing and bucket isolation, and included all test files in npm test and the GitHub validation workflow.
-- Added a once-daily cleanup entry to vercel.json at 03:00 UTC. Under Hobby scheduling precision it may execute any time during that UTC hour; the cleanup runs only from Production deployments and consumes a function invocation.
+- Added a private Vercel Schedules function target at `api/daily-prune.js`, declared in `vercel.json` for 03:00 Asia/Manila every day. It is invoked by the scheduler without exposing a public URL; Hobby has a 15-minute jitter window. The idempotent cleanup consumes one scheduled function invocation on each run.
 - Updated the privacy notice to disclose the temporary pseudonymous rate-limit identifier and best-effort scheduled cleanup.
 
 ### Verification still pending
 
-- GitHub Actions must pass after these commits; no successful CI claim is made for this security change yet.
+- GitHub Actions must pass after the latest dependency override and private schedule commits; no successful CI claim is made for this security change yet.
 - Inspect the migration against the restored production Neon main branch before applying it. No Neon branch was restored, created or modified during this work.
 - Verify the scheduled cleanup after the eventual single Production release; cron delivery can be delayed or missed, so the next run must safely reconcile expired rows.
 - Perform a security review of the rate-limit thresholds and an accessibility/privacy review before public rollout.

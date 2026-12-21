@@ -37,6 +37,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: roxasgo-fare-validation-${{ github.event.pull_request.number || github.ref }}

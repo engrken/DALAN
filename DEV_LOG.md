@@ -33,3 +33,27 @@
 ### Release policy
 
 Keep this work in the feature-branch integration chain. Do not merge/deploy it in fragments. Once all related development and acceptance work is complete, create one major release candidate, validate it, merge to main, deploy once to Production and perform a consolidated smoke test.
+
+## 2026-12-21 — API abuse controls and retention hardening
+
+### Implemented on the integration branch
+
+- Added a shared, database-backed fixed-window rate limiter for staff sign-in (20 requests / 15 minutes), initial staff bootstrap (5 / hour), commuter reports (10 / hour), trip-share creation (20 / hour), and partner applications (5 / day).
+- Rate-limit identities are HMAC-SHA-256 keyed with the existing DALAN_ADMIN_SESSION_SECRET; the rate-limit table stores keyed hashes, not raw IP addresses. Vercel's trusted client-IP header is used for the IP identity.
+- Added db/migrations/006_api_rate_limits.sql to create expiring counters and a retention timestamp/index for stale failed-login attempts. It has not been applied to Neon.
+- Updated the safety assistance action to reject a second request while one is already pending or acknowledged.
+- Extended the daily cleanup endpoint to remove expired rate-limit buckets and stale login-attempt records as well as expired trip and staff sessions.
+- Added automated unit tests for identifier hashing, limit enforcement, retry timing and bucket isolation, and included all test files in npm test and the GitHub validation workflow.
+- Added a once-daily cleanup entry to vercel.json at 03:00 UTC. Under Hobby scheduling precision it may execute any time during that UTC hour; the cleanup runs only from Production deployments and consumes a function invocation.
+- Updated the privacy notice to disclose the temporary pseudonymous rate-limit identifier and best-effort scheduled cleanup.
+
+### Verification still pending
+
+- GitHub Actions must pass after these commits; no successful CI claim is made for this security change yet.
+- Inspect the migration against the restored production Neon main branch before applying it. No Neon branch was restored, created or modified during this work.
+- Verify the scheduled cleanup after the eventual single Production release; cron delivery can be delayed or missed, so the next run must safely reconcile expired rows.
+- Perform a security review of the rate-limit thresholds and an accessibility/privacy review before public rollout.
+
+### Deployment status
+
+Feature branch only. No Vercel Preview or Production deployment was created. Keep the entire integration chain in draft until the dependency branches and launch gates are resolved.

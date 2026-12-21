@@ -19,5 +19,10 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "overrides": {
+    "@vercel/oidc": {
+      "@vercel/cli-config": "0.6.1"
+    }
   }
 }

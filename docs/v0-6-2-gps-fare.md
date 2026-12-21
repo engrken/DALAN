@@ -1,10 +1,15 @@
 # RoxasGo v0.6.2 — Opt-in GPS distance examples
 
-## Provisional fare reference
+## Fare calculation
 
-For traditional jeepneys, the September 28, 2026 national adjustment is ₱14 for the first 4 km. The Philippine Information Agency reported a discounted first-band minimum of ₱11.25 for students, senior citizens and PWD passengers. The current pilot uses ₱1.60 as a provisional succeeding-kilometer discounted example derived from the 20% statutory discount on ₱2. The actual posted matrix and route applicability must be checked before this is treated as a verified fare schedule.
+The GPS estimator must call the same integer-centavo fare engine as the manual fare guide. For the traditional-jeepney schedule, calculate the statutory 20% discount first (₱11.20 first-band base and ₱1.60 per succeeding whole kilometer), then round the final discounted total once to the nearest ₱0.25.
 
-The Roxas City tricycle entries remain provisional pending review of the signed local ordinance. Neither schedule is a special-trip or contractual quotation.
+Examples under the provisional schedule:
+- 4 whole km: ₱11.20 arithmetic → ₱11.25 displayed example.
+- 5 whole km: ₱12.80 arithmetic → ₱12.75 displayed example.
+- A GPS reading between 4 and 5 km returns these as adjacent whole-kilometer scenarios; it does not claim a lawful fare range or select a payable amount.
+
+The actual posted matrix, route applicability and fractional-kilometer charging method must be reviewed before these values are promoted from provisional references. The Roxas City tricycle entries also remain provisional pending review of the signed local ordinance.
 
 ## GPS meter limits
 

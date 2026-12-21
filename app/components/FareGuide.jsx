@@ -36,6 +36,7 @@ export default function FareGuide({initialPassenger="Student"}){
    {result&&<div className="fareResult" role="status"><span className="eyebrow">PROVISIONAL AMOUNT</span><div className="fareAmount">{php(result.amountPhp)}</div><p>{result.distanceKm} whole km · {result.mode==="tricycle"?"Tricycle":"Traditional jeepney"} · {result.passenger.toUpperCase()}</p>
     <div className="fareLine"><span>First {result.breakdown.baseDistanceKm} km</span><b>{php(result.breakdown.basePhp)}</b></div>
     <div className="fareLine"><span>{result.breakdown.extraWholeKm} additional whole km × {php(result.breakdown.extraRatePhp)}</span><b>{php(result.breakdown.additionalPhp)}</b></div>
+    {result.rounding&&<p className="helper">Discounted arithmetic before matrix rounding: {php(result.breakdown.unroundedTotalPhp)}. The final displayed example is rounded to the nearest {php(result.rounding.incrementPhp)}.</p>}
     <div className="fareLine total"><span>Provisional sample total</span><b>{php(result.amountPhp)}</b></div>
     <p className="fareWarning">{result.advisory}</p>
     <p className="helper"><b>Effective:</b> {String(result.schedule.effectiveFrom).slice(0,10)} · <b>Reference:</b> {result.schedule.source}</p>
@@ -48,7 +49,7 @@ export default function FareGuide({initialPassenger="Student"}){
    <h3 className="fareMiniTitle">Tricycle · Ordinance 024-2024</h3><div className="dataRow"><span>First 2 km, regular</span><b>₱15.00</b></div><div className="dataRow"><span>First 2 km, eligible discount</span><b>₱10.00</b></div><div className="dataRow"><span>Every succeeding whole km</span><b>+₱5.00</b></div>
    <h3 className="fareMiniTitle">Traditional jeepney · Sep 28, 2026</h3><div className="dataRow"><span>First 4 km, regular</span><b>₱14.00</b></div><div className="dataRow"><span>First 4 km, discounted</span><b>₱11.25 <small>(LTFRB)</small></b></div><div className="dataRow"><span>Succeeding whole km, regular</span><b>+₱2.00</b></div><div className="dataRow"><span>Succeeding whole km, discounted</span><b>+₱1.60</b></div>
    <div className="sideNote"><strong>Student discount applies on weekends and holidays</strong> while eligible and enrolled, subject to the law and proof-of-eligibility requirements. <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/88836" target="_blank" rel="noopener noreferrer">RA 11314 ↗</a></div>
-   <p className="helper">Discounts for tricycle rides follow the distinct city rates shown above. Do not apply another automatic 20% deduction to the ₱10.00 tricycle base. Modern jeepneys follow a different fare schedule.</p>
+   <p className="helper">Traditional-jeepney discount examples calculate the statutory 20% reduction in centavos, then round the final amount to the nearest ₱0.25. The displayed first-band discounted amount is ₱11.25; the succeeding-kilometer discounted calculation is ₱1.60 before final-total rounding. Fractional-kilometer billing remains unsupported. Tricycle discounts follow the separate city rates above; do not apply another automatic 20% deduction to the ₱10.00 base.</p>
   </aside>
  </div>;
 }

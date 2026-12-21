@@ -57,3 +57,8 @@ Keep this work in the feature-branch integration chain. Do not merge/deploy it i
 ### Deployment status
 
 Feature branch only. No Vercel Preview or Production deployment was created. Keep the entire integration chain in draft until the dependency branches and launch gates are resolved.
+
+
+### Additional Vercel Hobby eligibility gate
+
+- Recorded the current Vercel Terms restriction: Hobby is for personal or non-commercial use only. Staying below compute/build quotas does not make commercial operation permissible. The nature of RoxasGo's eventual public operation must be checked before launch; no paid-plan upgrade or billing change was made.

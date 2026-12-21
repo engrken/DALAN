@@ -2,6 +2,7 @@ import {createHash} from "node:crypto";
 import {NextResponse} from "next/server";
 import {getDb} from "../../../../lib/db";
 import {checkSameOrigin} from "../../../../lib/admin-auth";
+import {enforceApiRateLimit,rateLimitHeaders} from "../../../../lib/rate-limit";
 import {hashPassword,issueStaffSession,safeCompareHex,strongEmail,validPassword} from "../../../../lib/staff-auth";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 export async function GET(){
@@ -12,6 +13,8 @@ export async function POST(request){
  if(!checkSameOrigin(request)||!(request.headers.get("content-type")||"").includes("application/json"))return NextResponse.json({error:"Forbidden"},{status:403});
  try{
   const raw=await request.text();if(raw.length>1100)return NextResponse.json({error:"Invalid input"},{status:400});
+  const limit=await enforceApiRateLimit(request,{bucket:"staff-bootstrap",maxRequests:5,windowSeconds:3600});
+  if(!limit.allowed)return NextResponse.json({error:"Too many setup attempts. Try again later."},{status:429,headers:rateLimitHeaders(limit)});
   const b=JSON.parse(raw),expected=process.env.DALAN_STAFF_BOOTSTRAP_HASH;
   const actual=typeof b.setupToken==="string"?createHash("sha256").update(b.setupToken).digest("hex"):"";
   if(!safeCompareHex(expected,actual))return NextResponse.json({error:"Invalid setup token"},{status:403});

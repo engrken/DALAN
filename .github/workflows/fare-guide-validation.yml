@@ -1,4 +1,4 @@
-name: RoxasGo fare and GPS validation
+name: RoxasGo integration and security validation
 
 on:
   workflow_dispatch:
@@ -6,6 +6,15 @@ on:
     paths:
       - "lib/fare-engine.js"
       - "lib/gps-distance.js"
+      - "lib/rate-limit.js"
+      - "lib/rate-limit-core.mjs"
+      - "app/api/staff/**"
+      - "app/api/reports/**"
+      - "app/api/trips/**"
+      - "app/api/partners/**"
+      - "app/api/jobs/**"
+      - "app/privacy/page.jsx"
+      - "vercel.json"
       - "tests/**"
       - "app/api/fare-guide/**"
       - "app/api/gps-fare/**"
@@ -23,6 +32,15 @@ on:
     paths:
       - "lib/fare-engine.js"
       - "lib/gps-distance.js"
+      - "lib/rate-limit.js"
+      - "lib/rate-limit-core.mjs"
+      - "app/api/staff/**"
+      - "app/api/reports/**"
+      - "app/api/trips/**"
+      - "app/api/partners/**"
+      - "app/api/jobs/**"
+      - "app/privacy/page.jsx"
+      - "vercel.json"
       - "tests/**"
       - "app/api/fare-guide/**"
       - "app/api/gps-fare/**"
@@ -45,7 +63,7 @@ concurrency:
 
 jobs:
   validate:
-    name: fare-gps-security-and-app-build
+    name: integration-fare-gps-security-and-app-build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -45,7 +45,7 @@ concurrency:
 
 jobs:
   validate:
-    name: fare-engine-gps-and-app-build
+    name: fare-gps-security-and-app-build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -79,8 +79,8 @@ jobs:
           set -eu
           base="$(git merge-base origin/main HEAD)"
           "$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner --log-opts="$base..HEAD" .
-      - name: Test fare and GPS estimators
-        run: npm run test:fares
+      - name: Test fare, GPS and API abuse protections
+        run: npm test
       - name: Build Next.js application
         run: npx next build
       - name: Trigger validation for the new lockfile commit

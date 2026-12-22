@@ -16,7 +16,7 @@ export default function GpsFareMeter({mode,passenger,service,onTrackingChange}){
  },[]);
  useEffect(()=>{onTrackingChange?.(phase==="recording");},[phase,onTrackingChange]);
  useEffect(()=>{
-  if(samples<2||phase==="off")return;
+  if(samples<2||phase==="off"||meters<1000)return;
   const rounded=Math.min(100000,Math.round(meters*100)/100),band=Math.floor(rounded/1000)+":"+Math.ceil(rounded/1000)+":"+mode+":"+passenger;
   if(band===lastBand.current)return;
   if(Date.now()-lastQuery.current<5000)return;
@@ -48,6 +48,7 @@ export default function GpsFareMeter({mode,passenger,service,onTrackingChange}){
   <p className="helper">Measures accepted GPS movement between successive positions <strong>on your phone</strong>, while this tab is active. Not the straight-line distance between locations. Poor GPS fixes are filtered, but slow movement, detours and signal gaps can make the recorded distance differ from the fare distance.</p>
   <label className="checkRow"><input type="checkbox" checked={consent} disabled={phase==="recording"} onChange={e=>setConsent(e.target.checked)}/><span>I voluntarily allow RoxasGo to use my GPS to measure this trip on my device. I can stop at any time. This meter does not share my coordinates with the administrator or my contacts.</span></label>
   <div className="gpsReading"><small>Observed distance</small><strong>{(meters/1000).toFixed(2)} <span>km</span></strong><small>{samples} accepted GPS fixes · {rejected} rejected{accuracy==null?"":" · ±"+accuracy+"m current reported accuracy"}</small></div>
+  {meters<1000&&<p className="helper">Fare examples appear after at least 1.00 km of accepted GPS movement. No estimate is generated for a shorter trace.</p>}
   <div className="gpsButtons">{phase==="off"||phase==="stopped"?<button type="button" className="mainButton" disabled={!consent||service!=="ordinary"} onClick={()=>start(false)}>Start GPS meter</button>:phase==="recording"?<button type="button" className="outlineButton" onClick={()=>pause()}>Pause</button>:<button type="button" className="mainButton" disabled={!consent} onClick={()=>start(true)}>Resume GPS meter</button>}{["recording","paused"].includes(phase)&&<button type="button" className="outlineButton" onClick={stop}>End trip</button>}<button type="button" className="outlineButton" disabled={phase==="off"&&meters===0} onClick={reset}>Reset</button></div>
   <p className="gpsStatus" role="status">{notice}</p>
   {estimate&&<div className="gpsFareResult"><span className="eyebrow">HYPOTHETICAL WHOLE-KILOMETER SCENARIOS · NOT A CHARGE</span><div className="gpsFareOptions">{estimate.scenarios.map((x,i)=><div key={i}><small>{x.kilometers} km example</small><strong>{php(x.amountPhp)}</strong></div>)}</div>{estimate.sameFare&&<p className="helper">Both scenarios produce the same fare at the current distance.</p>}<p className="fareWarning">{estimate.warning}</p><p className="helper">{estimate.privacy}</p></div>}

@@ -8,7 +8,7 @@ const respond=(x,status=200,extraHeaders={})=>NextResponse.json(x,{status,header
 export async function GET(req){
  const p=new URL(req.url).searchParams,mode=p.get("mode"),passenger=p.get("passenger"),raw=p.get("distanceMeters");
  if(!Object.hasOwn(codes,mode)||!passengerClasses.includes(passenger)||typeof raw!=="string"||!/^\d{1,6}(?:\.\d{1,2})?$/.test(raw))return respond({error:"Specify valid mode, passenger and distance in meters"},422);
- const meters=Number(raw);if(!Number.isFinite(meters)||meters<0||meters>100000)return respond({error:"Distance outside pilot range"},422);
+ const meters=Number(raw);if(!Number.isFinite(meters)||meters<1000||meters>100000)return respond({error:"At least 1 km of accepted GPS movement is required before fare examples are shown."},422);
  try{
   const limit=await enforceApiRateLimit(req,{bucket:"gps-fare-read",maxRequests:120,windowSeconds:900});
   if(!limit.allowed)return respond({error:"Too many GPS fare estimates from this connection. Please try again later.",retryAfterSeconds:limit.retryAfterSeconds},429,rateLimitHeaders(limit));

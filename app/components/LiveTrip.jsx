@@ -56,7 +56,7 @@ export default function LiveTrip({destination}){
   setMotion({...detected,kph:kph==null?null:Math.round(kph)});
   setStatus("GPS enabled with your permission. Accuracy approximately ±"+loc.accuracy+" metres.");
   const active=sessionRef.current;
-  if(active&&Date.now()-lastSendRef.current>12000&&!sendingRef.current&&loc.accuracy<=150){
+  if(active&&Date.now()-lastSendRef.current>20000&&!sendingRef.current&&loc.accuracy<=150){
     lastSendRef.current=Date.now();sendingRef.current=true;
     fetch("/api/trips/"+active.viewerToken,{method:"PATCH",headers:{"Content-Type":"application/json","X-Dalan-Owner-Token":active.ownerToken},body:JSON.stringify({...loc,speedKph:kph==null?null:Math.min(300,Math.max(0,kph)),modeHint:detected.hint})})
      .then(r=>{if(!r.ok&&r.status!==409)setStatus("GPS received, but latest update could not be sent. Confirm internet connectivity.");})

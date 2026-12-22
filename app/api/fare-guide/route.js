@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {getDb} from "../../../lib/db";
 import {fareForWholeKilometers,passengerClasses} from "../../../lib/fare-engine";
+import {enforceApiRateLimit,rateLimitHeaders} from "../../../lib/rate-limit";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const modes={tricycle:"ROXAS_TRICYCLE_2024",jeepney:"PUJ_TRADITIONAL_2026_09"};
 const respond=(payload,status=200)=>NextResponse.json(payload,{status,headers:{"Cache-Control":"no-store"}});
@@ -14,6 +15,8 @@ export async function GET(request){
   if(!passengerClasses.includes(passenger))return respond({error:"Invalid passenger category"},400);
   if(!requested||!/^(?:[1-9]|[1-9][0-9]|100)$/.test(requested))return respond({error:"Enter a whole-kilometer distance from 1 to 100. Fractional kilometers require official rounding-rule confirmation."},422);
   const distanceKm=Number(requested);
+  const limit=await enforceApiRateLimit(request,{bucket:"fare-guide-read",maxRequests:120,windowSeconds:900});
+  if(!limit.allowed)return respond({error:"Too many fare guide requests from this connection. Please try again later.",retryAfterSeconds:limit.retryAfterSeconds},429,rateLimitHeaders(limit));
   const result=await getDb().query("SELECT * FROM public.dalan_fare_schedules WHERE schedule_code=$1 AND verification_status IN ('provisional','verified') AND effective_from<=CURRENT_DATE",[modes[mode]]);
   if(!result.rowCount)return respond({error:"No applicable fare schedule currently available"},404);
   const schedule=result.rows[0];

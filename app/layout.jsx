@@ -1,3 +1,16 @@
 import "./globals.css";
-export const metadata={title:"RoxasGo | Roxas City Commuter App",description:"RoxasGo is a commuter-first guide for tricycle and jeepney travel in Roxas City, Capiz. Development preview only; route and fare information is not yet validated.",icons:{icon:"/favicon.svg",shortcut:"/favicon.svg"},robots:{index:false,follow:false}};
-export default function RootLayout({children}){return <html lang="en"><body>{children}</body></html>}
+
+export const metadata = {
+  title: "RoxasGo | Roxas City Commuter Guide",
+  description: "A restricted, client-side Roxas City commuter pilot. Transport routes, official fares, and live vehicle information are not yet verified.",
+  applicationName: "RoxasGo",
+  manifest: "/manifest.webmanifest",
+  robots: {index:false, follow:false},
+  icons: {icon:"/favicon.svg", shortcut:"/favicon.svg", apple:"/favicon.svg"}
+};
+
+export const viewport = {width:"device-width", initialScale:1, themeColor:"#087f8c"};
+
+export default function RootLayout({children}) {
+  return <html lang="en"><body>{children}</body></html>;
+}

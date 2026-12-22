@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {getDb} from "../../../lib/db";
 import {fareExamplesForMeters,passengerClasses} from "../../../lib/fare-engine";
+import {enforceApiRateLimit,rateLimitHeaders} from "../../../lib/rate-limit";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const codes={tricycle:"ROXAS_TRICYCLE_2024",jeepney:"PUJ_TRADITIONAL_2026_09"};
 const respond=(x,status=200)=>NextResponse.json(x,{status,headers:{"Cache-Control":"no-store"}});

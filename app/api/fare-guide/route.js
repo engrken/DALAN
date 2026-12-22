@@ -4,7 +4,7 @@ import {fareForWholeKilometers,passengerClasses} from "../../../lib/fare-engine"
 import {enforceApiRateLimit,rateLimitHeaders} from "../../../lib/rate-limit";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const modes={tricycle:"ROXAS_TRICYCLE_2024",jeepney:"PUJ_TRADITIONAL_2026_09"};
-const respond=(payload,status=200)=>NextResponse.json(payload,{status,headers:{"Cache-Control":"no-store"}});
+const respond=(payload,status=200,extraHeaders={})=>NextResponse.json(payload,{status,headers:{"Cache-Control":"no-store",...extraHeaders}});
 export async function GET(request){
  try{
   const params=new URL(request.url).searchParams;

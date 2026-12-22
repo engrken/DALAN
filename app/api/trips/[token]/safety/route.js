@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {getDb} from "../../../../../lib/db";
 import {checkSameOrigin} from "../../../../../lib/admin-auth";
 import {goodToken,tokenHash,noCache} from "../../../../../lib/trips";
+import {enforceApiRateLimit,rateLimitHeaders} from "../../../../../lib/rate-limit";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 export async function POST(req,ctx){
  const {token}=await ctx.params,owner=req.headers.get("x-dalan-owner-token");
@@ -9,6 +10,8 @@ export async function POST(req,ctx){
  if(!goodToken(token)||!goodToken(owner))return json({error:"Unauthorized"},401);
  if(!checkSameOrigin(req))return json({error:"Invalid origin"},403);
  try{
+  const limit=await enforceApiRateLimit(req,{bucket:"trip-safety-actions",maxRequests:30,windowSeconds:900});
+  if(!limit.allowed)return noCache(NextResponse.json({error:"Too many trip safety actions from this connection. Please try again later."},{status:429,headers:rateLimitHeaders(limit)}));
   const raw=await req.text();if(raw.length>650)return json({error:"Invalid request"},400);
   const b=JSON.parse(raw),action=String(b.action||"");
   const db=getDb();const args=[tokenHash(token),tokenHash(owner)];

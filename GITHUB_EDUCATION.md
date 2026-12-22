@@ -28,3 +28,26 @@ Forwarded ports must remain private. Configure development credentials only thro
 ## Release separation
 
 Codespaces and Copilot are development conveniences only. They do not change the Vercel project, database environment, production branch, secrets, or deployment policy. Keep production deployments consolidated on `main`.
+
+## GitHub Actions limits and operating policy (checked 2026-12-22)
+
+This repository is currently public. GitHub's standard GitHub-hosted runners are free for public repositories and do not draw down the account's included compute usage. If the repository becomes private or internal, standard-runner compute is charged against the billing account's monthly included compute allowance instead: GitHub Free lists $12 and GitHub Pro lists $18. This is a monetary compute allowance, not a guaranteed fixed number of minutes. Recheck the billing account and current GitHub documentation before changing repository visibility or runner type.
+
+Other limits still matter:
+
+- GitHub Free currently lists 500 MB of Actions artifact storage and 10 GB of cache storage per repository; GitHub Pro lists 1 GB of artifact storage and the same 10 GB per-repository cache allowance. Keep artifacts short-lived and only when they are required for review or delivery.
+- A GitHub-hosted job can run for at most 6 hours. Workflow, event-queue, concurrency, and API limits also apply and can change.
+- Educational eligibility does not by itself prove which personal-account plan, Codespaces allowance, Team benefit, or billing budget is active. Check the account's own Billing and Education settings before using a paid or metered benefit.
+
+Repository safeguards:
+
+- Use one consolidated, path-filtered pull-request workflow for dependency audit, secret scanning, tests and production build.
+- Do not also run the same full workflow on pushes to the same pull-request branch; that duplicates work.
+- Use the committed lockfile with `npm ci`. CI must not commit generated lockfiles, dispatch follow-up runs, or upload duplicate lockfile artifacts.
+- Keep workflow permissions read-only unless a specific reviewed task needs writes. Do not add matrix fan-out or manual reruns just to repeat successful checks.
+- Batch related code changes, then run one consolidated validation. Never change billing budgets, runner type, repository visibility, or workflow availability without explicit authorization.
+
+Official references:
+- [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+- [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits)
+- [Product usage included with each plan](https://docs.github.com/en/billing/reference/product-usage-included)

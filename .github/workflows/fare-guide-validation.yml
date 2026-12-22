@@ -31,41 +31,11 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/fare-guide-validation.yml"
-  push:
-    branches:
-      - "feature/v0-6-2-gps-fare-ltfrb-1125"
-    paths:
-      - "lib/fare-engine.js"
-      - "lib/gps-distance.js"
-      - "lib/rate-limit.js"
-      - "lib/rate-limit-core.mjs"
-      - "app/api/staff/**"
-      - "app/api/reports/**"
-      - "app/api/trips/**"
-      - "app/share/**"
-      - "app/components/LiveTrip.jsx"
-      - "app/api/partners/**"
-      - "app/api/jobs/**"
-      - "app/privacy/page.jsx"
-      - "vercel.json"
-      - "tests/**"
-      - "app/api/fare-guide/**"
-      - "app/api/gps-fare/**"
-      - "app/api/transport/fare-schedules/**"
-      - "app/components/FareGuide.jsx"
-      - "app/components/GpsFareMeter.jsx"
-      - "app/admin/ControlV3.jsx"
-      - "db/migrations/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/fare-guide-validation.yml"
-
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
-  group: roxasgo-fare-validation-${{ github.event.pull_request.number || github.ref }}
+  group: roxasgo-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -77,33 +47,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "24"
-      - name: Generate reproducible lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Commit generated lockfile with fast-forward retry
-        if: github.event_name == 'push' && github.ref_name == 'feature/v0-6-2-gps-fare-ltfrb-1125'
-        run: |
-          set -euo pipefail
-          if [ -z "$(git status --porcelain -- package-lock.json)" ]; then
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "chore(roxasgo): refresh Node 24 dependency lockfile [skip ci]"
-          for attempt in 1 2 3; do
-            git fetch origin "+refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}"
-            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
-              echo "LOCKFILE_CHANGED=true" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            sleep "$((attempt * 2))"
-          done
-          echo "Unable to update the generated lockfile after three fast-forward attempts." >&2
-          exit 1
       - name: Install from lockfile
         run: npm ci --no-audit --no-fund
       - name: Audit production dependencies
@@ -121,22 +68,3 @@ jobs:
         run: npm test
       - name: Build Next.js application
         run: npx next build
-      - name: Trigger validation for the new lockfile commit
-        if: github.event_name == 'push' && env.LOCKFILE_CHANGED == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          curl --fail-with-body -sS -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/fare-guide-validation.yml/dispatches" \
-            -d "{\"ref\":\"$GITHUB_REF_NAME\"}"
-      - name: Preserve generated package lock for review
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: roxasgo-package-lock-node24
-          path: package-lock.json
-          if-no-files-found: warn
-          retention-days: 1

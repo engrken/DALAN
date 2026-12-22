@@ -111,8 +111,8 @@ jobs:
           set -eu
           base="$(git merge-base origin/main HEAD)"
           "$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner --log-opts="$base..HEAD" .
-      - name: Check private schedule function syntax
-        run: node --check api/daily-prune.js
+      - name: Verify private schedule SDK and function imports
+        run: node --input-type=module -e "const sdk = await import('@vercel/schedules'); if (typeof sdk.handleSchedule !== 'function') process.exit(1); await import('./api/daily-prune.js');"
       - name: Test fare, GPS, API abuse and retention controls
         run: npm test
       - name: Build Next.js application

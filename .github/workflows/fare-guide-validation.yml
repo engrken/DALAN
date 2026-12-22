@@ -1,53 +1,70 @@
-name: DALAN fare guide validation
+name: RoxasGo integration and security validation
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "lib/fare-engine.js"
-      - "tests/fare-engine.test.mjs"
+      - "lib/gps-distance.js"
+      - "lib/rate-limit.js"
+      - "lib/rate-limit-core.mjs"
+      - "lib/prune-expired.js"
+      - "lib/prune-expired-core.mjs"
+      - "api/**"
+      - "app/api/staff/**"
+      - "app/api/reports/**"
+      - "app/api/trips/**"
+      - "app/share/**"
+      - "app/components/LiveTrip.jsx"
+      - "app/api/partners/**"
+      - "app/api/jobs/**"
+      - "app/privacy/page.jsx"
+      - "vercel.json"
+      - "tests/**"
       - "app/api/fare-guide/**"
+      - "app/api/gps-fare/**"
       - "app/api/transport/fare-schedules/**"
       - "app/components/FareGuide.jsx"
+      - "app/components/GpsFareMeter.jsx"
       - "app/admin/ControlV3.jsx"
       - "db/migrations/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/fare-guide-validation.yml"
-  push:
-    branches:
-      - "feature/v0-6-fare-guide-2026"
-    paths:
-      - "lib/fare-engine.js"
-      - "tests/fare-engine.test.mjs"
-      - "app/api/fare-guide/**"
-      - "app/api/transport/fare-schedules/**"
-      - "app/components/FareGuide.jsx"
-      - "app/admin/ControlV3.jsx"
-      - "db/migrations/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/fare-guide-validation.yml"
-
 permissions:
   contents: read
 
 concurrency:
-  group: dalan-fare-guide-${{ github.event.pull_request.number || github.ref }}
+  group: roxasgo-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
-    name: fare-engine-and-app-build
+    name: integration-fare-gps-security-and-app-build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "22"
-      - name: Install declared dependencies (this repository does not commit a lockfile)
-        run: npm install --no-audit --no-fund
-      - name: Test whole-kilometer fare engine and matrix rounding
-        run: npm run test:fares
+          node-version: "24"
+      - name: Install from lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Install pinned Gitleaks
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.0
+      - name: Scan feature changes for committed secrets
+        run: |
+          set -eu
+          base="$(git merge-base origin/main HEAD)"
+          "$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner --log-opts="$base..HEAD" .
+      - name: Verify private schedule SDK and function imports
+        run: node --input-type=module -e "const sdk = await import('@vercel/schedules'); if (typeof sdk.handleSchedule !== 'function') process.exit(1); await import('./api/daily-prune.js');"
+      - name: Test fare, GPS, API abuse and retention controls
+        run: npm test
       - name: Build Next.js application
         run: npx next build

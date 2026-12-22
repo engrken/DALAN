@@ -1,5 +1,5 @@
--- DALAN v0.6.2: retain the exact 20% PUJ calculation and apply the published
--- nearest-quarter-peso matrix rounding to the final discounted fare.
+-- DALAN/RoxasGo v0.6.1: retain the exact 20% PUJ calculation and apply the
+-- published nearest-quarter-peso matrix rounding to the final discounted total.
 -- This migration is additive and safe to re-run.
 ALTER TABLE public.dalan_fare_schedules
   ADD COLUMN IF NOT EXISTS rounding_increment_cents integer NOT NULL DEFAULT 0;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "../../../lib/db";
 import { checkSameOrigin } from "../../../lib/admin-auth";
+import { enforceApiRateLimit, rateLimitHeaders } from "../../../lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ export async function POST(request) {
       lat = Math.round(body.lat * 100)/100;
       lng = Math.round(body.lng * 100)/100;
     }
+    const limit = await enforceApiRateLimit(request,{bucket:"reports-create",maxRequests:10,windowSeconds:3600});
+    if (!limit.allowed) return NextResponse.json({error:"Too many reports from this connection. Please try later."},{status:429,headers:rateLimitHeaders(limit)});
     const result = await getDb().query("INSERT INTO public.dalan_reports (category,area,details,approx_lat,approx_lng) VALUES ($1,$2,$3,$4,$5) RETURNING id", [category,area,details,lat,lng]);
     return NextResponse.json({ok:true,reference:result.rows[0].id,status:"pending",notice:"Your report is awaiting review, not a verified public advisory."},{status:201,headers:{"Cache-Control":"no-store"}});
   } catch {

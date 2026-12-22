@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {fareForWholeKilometers} from "../lib/fare-engine.js";
+import {fareForWholeKilometers, fareExamplesForMeters} from "../lib/fare-engine.js";
 
 const tri = {
   base_distance_km: 2,
@@ -23,28 +23,28 @@ const jeep = {
   calculation_policy: "whole_kilometers_only"
 };
 
-test("Roxas tricycle: base fares at 1 and 2km", () => {
+test("Roxas City tricycle base fares", () => {
   assert.equal(fareForWholeKilometers(tri, 1, "regular").amountPhp, "15.00");
   assert.equal(fareForWholeKilometers(tri, 2, "student").amountPhp, "10.00");
 });
 
-test("Roxas tricycle: surcharges are identical for regular and discounted classes", () => {
+test("Roxas City tricycle succeeding whole-kilometer fares", () => {
   assert.equal(fareForWholeKilometers(tri, 5, "regular").amountPhp, "30.00");
   assert.equal(fareForWholeKilometers(tri, 5, "pwd").amountPhp, "25.00");
   assert.equal(fareForWholeKilometers(tri, 5, "senior").amountPhp, "25.00");
 });
 
-test("Jeepney regular base and succeeding kilometers", () => {
+test("Traditional jeepney regular fares", () => {
   assert.equal(fareForWholeKilometers(jeep, 4, "regular").amountPhp, "14.00");
   assert.equal(fareForWholeKilometers(jeep, 5, "regular").amountPhp, "16.00");
   assert.equal(fareForWholeKilometers(jeep, 10, "regular").amountPhp, "26.00");
 });
 
-test("Jeepney 20% discount is rounded to the nearest ₱0.25 matrix increment", () => {
-  const base = fareForWholeKilometers(jeep, 4, "student");
-  assert.equal(base.amountPhp, "11.25");
-  assert.equal(base.breakdown.unroundedTotalPhp, "11.20");
-  assert.equal(base.breakdown.roundingAdjustmentPhp, "0.05");
+test("Traditional jeepney discounted fare rounds the final total to the nearest ₱0.25", () => {
+  const firstBand = fareForWholeKilometers(jeep, 4, "student");
+  assert.equal(firstBand.amountPhp, "11.25");
+  assert.equal(firstBand.breakdown.unroundedTotalPhp, "11.20");
+  assert.equal(firstBand.breakdown.roundingAdjustmentPhp, "0.05");
 
   const fiveKm = fareForWholeKilometers(jeep, 5, "pwd");
   assert.equal(fiveKm.amountPhp, "12.75");
@@ -59,6 +59,21 @@ test("Jeepney 20% discount is rounded to the nearest ₱0.25 matrix increment", 
 test("Quarter-peso rounding uses integer centavos and half-up behavior", () => {
   const schedule = {...jeep, discount_base_cents: 1138, discount_extra_cents: 0};
   assert.equal(fareForWholeKilometers(schedule, 4, "student").amountPhp, "11.50");
+});
+
+test("GPS distance examples use the same final-total rounding rule", () => {
+  const scenarios = fareExamplesForMeters(jeep, 4550, "student");
+  assert.deepEqual(scenarios.map(item => [item.kilometers, item.amountPhp]), [
+    [4, "11.25"],
+    [5, "12.75"]
+  ]);
+  const same = fareExamplesForMeters(tri, 2000, "regular");
+  assert.deepEqual(same.map(item => [item.kilometers, item.amountPhp]), [
+    [2, "15.00"],
+    [2, "15.00"]
+  ]);
+  assert.throws(() => fareExamplesForMeters(tri, 999, "regular"), /at least 1 km/);
+  assert.throws(() => fareExamplesForMeters(tri, -1, "regular"));
 });
 
 test("Fail closed on fractional distances or unsupported categories", () => {

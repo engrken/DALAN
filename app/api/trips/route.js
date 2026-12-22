@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "../../../lib/db";
 import { checkSameOrigin } from "../../../lib/admin-auth";
+import { enforceApiRateLimit, rateLimitHeaders } from "../../../lib/rate-limit";
 import { newToken, tokenHash, isCoordinate, vehicleTypes, noCache, purgeExpired } from "../../../lib/trips";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,8 @@ export async function POST(req){
   const operator=String(body.operator||"").trim();
   const destination=String(body.destination||"").trim();
   if(plate.length>20||operator.length>80||destination.length>120||(!/^[A-Z0-9 -]*$/.test(plate)))return json({error:"Please shorten or correct the vehicle information"},400);
+  const limit=await enforceApiRateLimit(req,{bucket:"trip-create",maxRequests:20,windowSeconds:3600});
+  if(!limit.allowed)return noCache(NextResponse.json({error:"Too many trip-sharing sessions from this connection. Please try later."},{status:429,headers:rateLimitHeaders(limit)}));
   const duration=60;
   const adminMonitoring=body.adminMonitoring===true && body.adminConsent===true;
   const viewerToken=newToken(),ownerToken=newToken();

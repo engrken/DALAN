@@ -1,8 +1,25 @@
 {
-  "crons": [
-    {
-      "path": "/api/jobs/prune",
-      "schedule": "0 19 * * *"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
     }
-  ]
+  },
+  "functions": {
+    "api/daily-prune.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "daily-prune": {
+      "schedule": "0 3 * * *",
+      "timezone": "Asia/Manila",
+      "function": "api/daily-prune"
+    }
+  }
 }

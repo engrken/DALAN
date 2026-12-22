@@ -10,6 +10,8 @@ export async function GET(req){
  if(!Object.hasOwn(codes,mode)||!passengerClasses.includes(passenger)||typeof raw!=="string"||!/^\d{1,6}(?:\.\d{1,2})?$/.test(raw))return respond({error:"Specify valid mode, passenger and distance in meters"},422);
  const meters=Number(raw);if(!Number.isFinite(meters)||meters<0||meters>100000)return respond({error:"Distance outside pilot range"},422);
  try{
+  const limit=await enforceApiRateLimit(req,{bucket:"gps-fare-read",maxRequests:120,windowSeconds:900});
+  if(!limit.allowed)return respond({error:"Too many GPS fare estimates from this connection. Please try again later.",retryAfterSeconds:limit.retryAfterSeconds},429,rateLimitHeaders(limit));
   const r=await getDb().query("SELECT * FROM public.dalan_fare_schedules WHERE schedule_code=$1 AND verification_status IN ('provisional','verified') AND effective_from<=CURRENT_DATE",[codes[mode]]);
   if(!r.rowCount)return respond({error:"Fare schedule unavailable"},404);
   const s=r.rows[0],scenarios=fareExamplesForMeters(s,meters,passenger);

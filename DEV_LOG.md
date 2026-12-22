@@ -62,3 +62,6 @@ Feature branch only. No Vercel Preview or Production deployment was created. Kee
 ### Additional Vercel Hobby eligibility gate
 
 - Recorded the current Vercel Terms restriction: Hobby is for personal or non-commercial use only. Staying below compute/build quotas does not make commercial operation permissible. The nature of RoxasGo's eventual public operation must be checked before launch; no paid-plan upgrade or billing change was made.
+
+
+- Extended the shared API rate limiter to both public fare-estimation GET endpoints (GPS fare examples and the manual fare guide), using 120 requests per 15-minute window per client IP. Live-trip polling and the health route remain excluded to avoid degrading monitoring/availability.

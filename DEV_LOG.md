@@ -80,3 +80,12 @@ Feature branch only. No Vercel Preview or Production deployment was created. Kee
 
 - Added the 1 km minimum accepted-movement threshold in the GPS fare UI, estimator library and API, with a unit-test assertion; no fare example is returned for shorter GPS traces.
 - CI now watches both shared-trip screens and LiveTrip component changes, in addition to the API, migration, privacy and schedule files.
+
+## 2026-12-22 — GitHub Actions efficiency and dependent-branch integration
+
+- Consolidated dependency audit, Gitleaks, private Schedules SDK import, all unit tests and the Next.js build into the single RoxasGo validation workflow. Removed the duplicate dependency-security and secret-scan workflows; their checks remain in the consolidated job.
+- Made the workflow read-only and path-filtered. Removed CI lockfile write-back, the follow-up workflow dispatch, and the duplicate one-day lockfile artifact. Validation now uses the committed lockfile with `npm ci`.
+- Kept a push trigger limited to `feature/v0-6-2-gps-fare-ltfrb-1125` because this workflow is not yet present on default branch `main`; it is needed to validate the current dependent feature branch. The `pull_request` trigger remains for future PRs after the workflow is available on `main`.
+- Documented GitHub Actions compute, storage and Codespaces eligibility caveats in `GITHUB_EDUCATION.md`, and added the same safeguards to `.github/copilot-instructions.md` for development agents.
+- Reviewed the 11 commits on the dependent base branch since the common ancestor. Their nine changed paths overlap with the current integration tree; the newer integration versions were retained as the resolution. A two-parent merge commit adds the base branch history without force-updating the feature ref or discarding the existing integration tree.
+- The targeted validation on the resulting feature head is the required verification gate. No manual workflow dispatch, Vercel deployment, Neon branch action, database migration, seed or database mutation was performed.

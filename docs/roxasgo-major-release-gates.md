@@ -56,9 +56,17 @@ Usage limits can pause affected features or the project; Hobby overages are not 
 - Expired trip records, staff sessions, rate-limit counters and stale login-attempt records are cleaned by one **private Vercel Schedule** at 03:00 Asia/Manila daily. It targets a private function (no public URL) and uses the Schedules SDK to reject non-schedule invocations. Hobby scheduling has a 15-minute jitter window; execution is best-effort and can be delayed or missed. The cleanup is idempotent, so the next successful run reconciles expired rows.
 - Complete privacy/retention review, real device acceptance, accessibility review and production smoke tests.
 
-## CI lockfile handling
+## GitHub Actions and educational-account safeguards
 
-The feature validation workflow generates a Node 24 `package-lock.json`, commits it to the working feature branch when it is missing, and dispatches a fresh validation run against the new branch head. It also stores a one-day artifact as a secondary review copy. The consolidated release branch must contain the committed lockfile and pass `npm ci`.
+The repository is currently public. GitHub's standard hosted runners are free for public repositories and do not draw down included compute usage. If the repository becomes private or internal, standard-runner use is charged against the billing account's included monthly compute amount; current published amounts are $12 for GitHub Free and $18 for GitHub Pro, expressed as monetary allowance rather than fixed minutes. GitHub Free lists 500 MB of Actions artifact storage and GitHub Pro lists 1 GB; both list 10 GB of cache storage per repository. These plan values and technical limits can change, so check the account's own Billing and Education settings before relying on an allowance. Faculty eligibility does not itself confirm a personal account's active plan or Codespaces quota.
+
+- Keep dependency audit, Gitleaks, private Schedules SDK import, unit tests and the Next.js build in one consolidated workflow.
+- Path-filter code changes and limit the current branch's push trigger to `feature/v0-6-2-gps-fare-ltfrb-1125`. The workflow is not yet present on default branch `main`, so the push trigger validates this dependent PR branch. Retain the `pull_request` trigger for future use after the workflow has reached `main`.
+- Use the committed `package-lock.json` with `npm ci`. CI does not write generated lockfiles back to Git, dispatch a second run, or upload a duplicate lockfile artifact.
+- Workflow permissions are read-only. Redundant standalone dependency and secret-scan workflows have been removed because those gates already run in the consolidated validation job.
+- Do not add broad triggers, job matrices, routine manual reruns, caches or artifacts without a concrete need. Prefer one validation per batched code change and rerun only failed jobs when justified.
+
+Official references: [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Actions limits](https://docs.github.com/en/actions/reference/limits), and [usage included with each plan](https://docs.github.com/en/billing/reference/product-usage-included). Checked 2026-12-22.
 
 ## Final production checklist
 

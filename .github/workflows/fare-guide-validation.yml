@@ -31,6 +31,38 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/fare-guide-validation.yml"
+  push:
+    branches:
+      - "feature/v0-6-2-gps-fare-ltfrb-1125"
+    paths:
+      - "lib/fare-engine.js"
+      - "lib/gps-distance.js"
+      - "lib/rate-limit.js"
+      - "lib/rate-limit-core.mjs"
+      - "lib/prune-expired.js"
+      - "lib/prune-expired-core.mjs"
+      - "api/**"
+      - "app/api/staff/**"
+      - "app/api/reports/**"
+      - "app/api/trips/**"
+      - "app/share/**"
+      - "app/components/LiveTrip.jsx"
+      - "app/api/partners/**"
+      - "app/api/jobs/**"
+      - "app/privacy/page.jsx"
+      - "vercel.json"
+      - "tests/**"
+      - "app/api/fare-guide/**"
+      - "app/api/gps-fare/**"
+      - "app/api/transport/fare-schedules/**"
+      - "app/components/FareGuide.jsx"
+      - "app/components/GpsFareMeter.jsx"
+      - "app/admin/ControlV3.jsx"
+      - "db/migrations/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/fare-guide-validation.yml"
+
 permissions:
   contents: read
 

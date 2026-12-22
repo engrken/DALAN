@@ -4,7 +4,7 @@ import {fareExamplesForMeters,passengerClasses} from "../../../lib/fare-engine";
 import {enforceApiRateLimit,rateLimitHeaders} from "../../../lib/rate-limit";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const codes={tricycle:"ROXAS_TRICYCLE_2024",jeepney:"PUJ_TRADITIONAL_2026_09"};
-const respond=(x,status=200)=>NextResponse.json(x,{status,headers:{"Cache-Control":"no-store"}});
+const respond=(x,status=200,extraHeaders={})=>NextResponse.json(x,{status,headers:{"Cache-Control":"no-store",...extraHeaders}});
 export async function GET(req){
  const p=new URL(req.url).searchParams,mode=p.get("mode"),passenger=p.get("passenger"),raw=p.get("distanceMeters");
  if(!Object.hasOwn(codes,mode)||!passengerClasses.includes(passenger)||typeof raw!=="string"||!/^\d{1,6}(?:\.\d{1,2})?$/.test(raw))return respond({error:"Specify valid mode, passenger and distance in meters"},422);

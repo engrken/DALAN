@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {createRateLimiter} from "../lib/rate-limit-core.mjs";
+import {createRateLimiter,rateLimitHeaders} from "../lib/rate-limit-core.mjs";
 
 const secret = "unit-test-secret-material-that-is-long-enough-for-hmac-signing";
 
@@ -103,4 +103,17 @@ test("production refuses spoofable forwarded IP when trusted x-real-ip is missin
     if (previous === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous;
   }
+});
+
+
+test("rate-limit response headers include a retry delay and safe quota metadata", () => {
+  const headers = rateLimitHeaders({
+    retryAfterSeconds: 42,
+    limit: 120,
+    remaining: 0
+  });
+  assert.equal(headers["Retry-After"], "42");
+  assert.equal(headers["X-RateLimit-Limit"], "120");
+  assert.equal(headers["X-RateLimit-Remaining"], "0");
+  assert.equal(headers["Cache-Control"], "no-store");
 });

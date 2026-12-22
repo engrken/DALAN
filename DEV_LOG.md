@@ -65,3 +65,12 @@ Feature branch only. No Vercel Preview or Production deployment was created. Kee
 
 
 - Extended the shared API rate limiter to both public fare-estimation GET endpoints (GPS fare examples and the manual fare guide), using 120 requests per 15-minute window per client IP. Live-trip polling and the health route remain excluded to avoid degrading monitoring/availability.
+
+
+## 2026-12-22 — final pilot UX and Hobby efficiency pass
+
+- Reduced traveler-side live GPS uploads from a 12-second minimum interval to 20 seconds, and trusted-contact shared-viewer refresh from 15 to 20 seconds. This lowers function calls/database writes while keeping the page's 45-second stale-location warning.
+- Corrected the shared-trip page title and visible brand from DALAN to RoxasGo.
+- Added the shared-trip page and live-trip component to the mandatory integration/security workflow path filters, so these routes are checked on future changes.
+- Reconfirmed the rate-limit dependency lockfile resolves Vercel CLI config 0.6.1 and Zod 4.6.7. GitHub Actions run [#41](https://github.com/engrken/DALAN/actions/runs/50939730016) passed clean lockfile refresh, npm ci, production dependency audit, Gitleaks, private schedule SDK/function import, all unit tests and the Next.js production build. This run predates the final shared-trip branding/polling changes; another workflow run is triggered by the expanded path filters.
+- The branch remains a draft integration branch. No Vercel Preview/Production deployment, Neon branch action, migration, seed or database mutation was performed.

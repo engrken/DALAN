@@ -72,6 +72,7 @@ test("GPS distance examples use the same final-total rounding rule", () => {
     [2, "15.00"],
     [2, "15.00"]
   ]);
+  assert.throws(() => fareExamplesForMeters(tri, 999, "regular"), /at least 1 km/);
   assert.throws(() => fareExamplesForMeters(tri, -1, "regular"));
 });
 

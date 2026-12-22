@@ -49,7 +49,8 @@ Keep this work in the feature-branch integration chain. Do not merge/deploy it i
 
 ### Verification still pending
 
-- GitHub Actions must pass after the latest dependency override and private schedule commits; no successful CI claim is made for this security change yet.
+- GitHub Actions run [#41](https://github.com/engrken/DALAN/actions/runs/50939730016) passed clean lockfile validation, npm ci, production dependency audit, Gitleaks, private schedule SDK/function import, all fare/GPS/rate-limit/retention tests and the Next.js production build.
+- GitHub Actions run [#45](https://github.com/engrken/DALAN/actions/runs/50940173798) passed those same gates after the shared-trip branding/polling and safety-action throttle changes.
 - Inspect the migration against the restored production Neon main branch before applying it. No Neon branch was restored, created or modified during this work.
 - Verify the scheduled cleanup after the eventual single Production release; cron delivery can be delayed or missed, so the next run must safely reconcile expired rows.
 - Perform a security review of the rate-limit thresholds and an accessibility/privacy review before public rollout.
@@ -76,3 +77,6 @@ Feature branch only. No Vercel Preview or Production deployment was created. Kee
 - The branch remains a draft integration branch. No Vercel Preview/Production deployment, Neon branch action, migration, seed or database mutation was performed.
 
 - Added a 30-per-15-minute IP-based throttle to consented trip safety actions (check-ins, monitoring grants/revocations, assistance request/cancellation). Live GPS PATCH updates and trusted-contact GET polling remain unthrottled beyond their existing frequency gates so that safety updates are not delayed.
+
+- Added the 1 km minimum accepted-movement threshold in the GPS fare UI, estimator library and API, with a unit-test assertion; no fare example is returned for shorter GPS traces.
+- CI now watches both shared-trip screens and LiveTrip component changes, in addition to the API, migration, privacy and schedule files.
